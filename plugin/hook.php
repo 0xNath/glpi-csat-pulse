@@ -81,6 +81,36 @@ function plugin_csatpulse_install(): bool
                 ) ENGINE=InnoDB DEFAULT CHARSET={$charset} COLLATE={$collation}";
                 $DB->doQuery($query);
             }
+
+            if (!$DB->tableExists('glpi_plugin_csatpulse_recoveries')) {
+                $query = "CREATE TABLE `glpi_plugin_csatpulse_recoveries` (
+                    `id` int unsigned NOT NULL AUTO_INCREMENT,
+                    `tickets_id` int unsigned NOT NULL DEFAULT '0',
+                    `entities_id` int unsigned NOT NULL DEFAULT '0',
+                    `groups_id` int unsigned NOT NULL DEFAULT '0',
+                    `is_vip` tinyint NOT NULL DEFAULT '0',
+                    `anonymized` tinyint NOT NULL DEFAULT '0',
+                    `score` tinyint unsigned NOT NULL DEFAULT '0',
+                    `sentiment` varchar(32) NOT NULL DEFAULT 'negative',
+                    `trigger_reason` varchar(48) NOT NULL DEFAULT 'detractor_score',
+                    `priority` varchar(24) NOT NULL DEFAULT 'high',
+                    `sla_hours` int unsigned NOT NULL DEFAULT '24',
+                    `due_at` timestamp NULL DEFAULT NULL,
+                    `status` varchar(24) NOT NULL DEFAULT 'open',
+                    `callback_payload_json` text DEFAULT NULL,
+                    `notes` text DEFAULT NULL,
+                    `date_creation` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+                    `date_contacted` timestamp NULL DEFAULT NULL,
+                    `date_resolved` timestamp NULL DEFAULT NULL,
+                    `date_mod` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                    PRIMARY KEY (`id`),
+                    KEY `tickets_id` (`tickets_id`),
+                    KEY `status` (`status`),
+                    KEY `due_at` (`due_at`),
+                    KEY `date_creation` (`date_creation`)
+                ) ENGINE=InnoDB DEFAULT CHARSET={$charset} COLLATE={$collation}";
+                $DB->doQuery($query);
+            }
         }
 
         Config::installDefaults();
@@ -104,7 +134,11 @@ function plugin_csatpulse_uninstall(): bool
         plugin_csatpulse_register_autoloader();
 
         if (isset($DB) && is_object($DB)) {
-            foreach (['glpi_plugin_csatpulse_responses', 'glpi_plugin_csatpulse_alerts'] as $table) {
+            foreach ([
+                'glpi_plugin_csatpulse_responses',
+                'glpi_plugin_csatpulse_alerts',
+                'glpi_plugin_csatpulse_recoveries',
+            ] as $table) {
                 if ($DB->tableExists($table)) {
                     $DB->doQuery("DROP TABLE `{$table}`");
                 }

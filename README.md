@@ -25,6 +25,14 @@ Traditional GLPI satisfaction surveys require users to log back into GLPI, causi
     - **Negative streak**: ≥ 3 consecutive scores ≤ 2 on the same technician group or category.
     - **VIP detractor**: any score ≤ 2 from a VIP requester or critical entity.
     - **Score drop**: rolling 7-day average drops ≥ 0.8 stars below the 30-day baseline.
+- **Multilingual 1-Click Micro-Survey Catalog (6 Locales)**:
+  - Full localization of the 1-click voting UI, 1–5 rating labels, quick tags (`fast`, `clear`, `friendly`, `unresolved`, `slow`, `workaround`, `helpful`, `communication`, `recurring`), and thank-you/error messages across `en_GB`, `fr_FR`, `es_ES`, `de_DE`, `pt_BR`, and `it_IT` (with safe fallback to `en_GB`).
+- **Detractor Service-Recovery Workflow Engine**:
+  - Automatically triggers structured manager callback tasks whenever a ticket receives a detractor score (`<= 2` stars) or `urgent_escalation` sentiment (SLA **4h** for VIP / **24h** standard).
+  - Strictly enforces RGPD anonymization (never exposes requester name or email when anonymized), emits fail-open `glpi-chatbridge` coaching alerts and `glpi-realtime` live events, and tracks recovery status (`open` → `contacted` → `recovered` / `closed`).
+- **Executive Monthly CSAT/NPS Board Report & Safe CSV Exporter**:
+  - One-click Markdown, JSON, and CSV exports directly from the dashboard (`front/report.php`): overall CSAT %, NPS score, response rate, top 3 improving vs declining categories, top friction themes, weak-signal summary, and recovery conversion rate.
+  - OWASP CSV formula-injection neutralization (`=`, `+`, `-`, `@`, `\t`, `\r`, `\n`) on every exported cell.
 - **Live Manager Alerts & Fail-Open Ecosystem Bridges**:
   - Cooldown-deduplicated alerts with optional HMAC-signed webhooks.
   - Fail-open integrations with `glpi-realtime`, `glpi-wallboard`, `glpi-chatbridge`, `glpi-siem-bridge`, `glpi-hive`, and `glpi-documentaliste`.

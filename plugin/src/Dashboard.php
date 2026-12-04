@@ -83,14 +83,18 @@ class Dashboard extends \CommonGLPI
         $bridge = new EcosystemBridge($config);
         $wallboardFeed = $bridge->buildWallboardFeed($metrics, count($alerts));
 
+        $recoveryWorkflow = new RecoveryWorkflow($config, $bridge);
+        $recoveryMetrics = $recoveryWorkflow->computeConversionMetrics();
+
         return [
-            'metrics'         => $metrics,
-            'group_trends'    => $groupTrends,
-            'entity_trends'   => $entityTrends,
-            'category_trends' => $categoryTrends,
-            'alerts'          => $alerts,
-            'recent_feedback' => array_slice($responses, 0, 20),
-            'wallboard_feed'  => $wallboardFeed,
+            'metrics'          => $metrics,
+            'group_trends'     => $groupTrends,
+            'entity_trends'    => $entityTrends,
+            'category_trends'  => $categoryTrends,
+            'alerts'           => $alerts,
+            'recent_feedback'  => array_slice($responses, 0, 20),
+            'wallboard_feed'   => $wallboardFeed,
+            'recovery_metrics' => $recoveryMetrics,
         ];
     }
 }

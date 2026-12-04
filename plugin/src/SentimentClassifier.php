@@ -24,9 +24,11 @@ final class SentimentClassifier
     public const ALLOWED_TAGS = [
         'fast',
         'clear',
+        'friendly',
         'helpful',
         'unresolved',
         'slow',
+        'workaround',
         'communication',
         'recurring',
     ];
@@ -105,10 +107,19 @@ final class SentimentClassifier
         if (in_array('unresolved', $cleanTags, true)) {
             $negHits += 2;
         }
-        if (in_array('slow', $cleanTags, true) || in_array('recurring', $cleanTags, true)) {
+        if (
+            in_array('slow', $cleanTags, true)
+            || in_array('recurring', $cleanTags, true)
+            || in_array('workaround', $cleanTags, true)
+        ) {
             $negHits += 1;
         }
-        if (in_array('fast', $cleanTags, true) || in_array('clear', $cleanTags, true) || in_array('helpful', $cleanTags, true)) {
+        if (
+            in_array('fast', $cleanTags, true)
+            || in_array('clear', $cleanTags, true)
+            || in_array('helpful', $cleanTags, true)
+            || in_array('friendly', $cleanTags, true)
+        ) {
             $posHits += 1;
         }
 
@@ -182,7 +193,7 @@ final class SentimentClassifier
         if (in_array('recurring', $tags, true)) {
             $detected['recurrence'] = true;
         }
-        if (in_array('unresolved', $tags, true)) {
+        if (in_array('unresolved', $tags, true) || in_array('workaround', $tags, true)) {
             $detected['workaround_only'] = true;
         }
 

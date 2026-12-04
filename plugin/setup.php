@@ -15,7 +15,7 @@ use Glpi\Plugin\Hooks;
 use GlpiPlugin\Csatpulse\Config;
 use GlpiPlugin\Csatpulse\Dashboard;
 
-define('PLUGIN_CSATPULSE_VERSION', '0.1.0');
+define('PLUGIN_CSATPULSE_VERSION', '0.2.0');
 define('PLUGIN_CSATPULSE_MIN_GLPI', '11.0.0');
 define('PLUGIN_CSATPULSE_MAX_GLPI', '12.0.99');
 

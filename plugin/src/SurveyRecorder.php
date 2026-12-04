@@ -23,6 +23,7 @@ final class SurveyRecorder
     private PulseAnalyzer $analyzer;
     private AlertDispatcher $dispatcher;
     private EcosystemBridge $bridge;
+    private RecoveryWorkflow $recoveryWorkflow;
 
     /** @var array<string, array<string, mixed>> In-memory storage for headless/unit tests */
     private array $memoryResponses = [];
@@ -39,7 +40,8 @@ final class SurveyRecorder
         ?PulseAnalyzer $analyzer = null,
         ?AlertDispatcher $dispatcher = null,
         ?EcosystemBridge $bridge = null,
-        bool $useMemoryStorage = false
+        bool $useMemoryStorage = false,
+        ?RecoveryWorkflow $recoveryWorkflow = null
     ) {
         $this->config = $config !== [] ? $config : Config::get();
         $secret = (string) ($this->config['survey_token_secret'] ?? '');
@@ -56,6 +58,13 @@ final class SurveyRecorder
         );
         $this->dispatcher = $dispatcher ?? new AlertDispatcher($this->config, $this->bridge);
         $this->useMemoryStorage = $useMemoryStorage;
+        $this->recoveryWorkflow = $recoveryWorkflow ?? new RecoveryWorkflow(
+            $this->config,
+            $this->bridge,
+            null,
+            $useMemoryStorage,
+            $this->redactor
+        );
     }
 
     /**
@@ -168,12 +177,16 @@ final class SurveyRecorder
         $signals = $this->analyzer->detectWeakSignals($recentResponses, $record, $current);
         $dispatched = $this->dispatcher->dispatch($signals, $current)['dispatched'];
 
+        // Trigger structured service recovery for detractors (<= 2 stars) or urgent escalations
+        $recovery = $this->recoveryWorkflow->evaluateAndTrigger($record, $current);
+
         return [
-            'ok'      => true,
-            'error'   => null,
-            'updated' => $existing !== null,
-            'record'  => $record,
-            'alerts'  => $dispatched,
+            'ok'       => true,
+            'error'    => null,
+            'updated'  => $existing !== null,
+            'record'   => $record,
+            'alerts'   => $dispatched,
+            'recovery' => $recovery,
         ];
     }
 

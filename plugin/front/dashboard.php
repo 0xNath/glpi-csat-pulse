@@ -56,10 +56,21 @@ $esc = static fn(mixed $v): string => htmlspecialchars((string) $v, ENT_QUOTES |
                     1-Click Ticket Satisfaction Micro-Surveys &amp; Weak-Signal Monitoring (last <?= $esc($days) ?> days)
                 </div>
             </div>
-            <div class="col-auto ms-auto d-flex gap-2">
+            <div class="col-auto ms-auto d-flex flex-wrap gap-2">
                 <a href="?days=7" class="btn btn-sm <?= $days === 7 ? 'btn-primary' : 'btn-outline-secondary' ?>">7d</a>
                 <a href="?days=30" class="btn btn-sm <?= $days === 30 ? 'btn-primary' : 'btn-outline-secondary' ?>">30d</a>
                 <a href="?days=90" class="btn btn-sm <?= $days === 90 ? 'btn-primary' : 'btn-outline-secondary' ?>">90d</a>
+                <div class="btn-group btn-group-sm" role="group" aria-label="Board Report Exports">
+                    <a href="report.php?format=md&amp;days=<?= $esc($days) ?>" class="btn btn-outline-secondary" title="Download Executive Board Report (Markdown)">
+                        <i class="ti ti-file-text me-1"></i>Board MD
+                    </a>
+                    <a href="report.php?format=json&amp;days=<?= $esc($days) ?>" class="btn btn-outline-secondary" title="Download Executive Board Report (JSON)">
+                        <i class="ti ti-braces me-1"></i>JSON
+                    </a>
+                    <a href="report.php?format=csv&amp;days=<?= $esc($days) ?>" class="btn btn-outline-secondary" title="Download Safe CSV Export">
+                        <i class="ti ti-table-export me-1"></i>CSV
+                    </a>
+                </div>
                 <a href="config.form.php" class="btn btn-sm btn-outline-primary">
                     <i class="ti ti-settings me-1"></i>Settings
                 </a>
