@@ -17,6 +17,12 @@ final class Config
 {
     public const CONTEXT = 'plugin:csatpulse';
 
+    /** @var list<string> Keys encrypted at rest by GLPI via Hooks::SECURED_CONFIGS */
+    public const SECURED_KEYS = [
+        'survey_token_secret',
+        'alert_webhook_secret',
+    ];
+
     /** @var array<string, mixed>|null In-memory override for tests or headless runs */
     private static ?array $memoryStore = null;
 
@@ -92,7 +98,28 @@ final class Config
         if (class_exists('\\Config') && method_exists('\\Config', 'getConfigurationValues')) {
             /** @var array<string, mixed> $stored */
             $stored = \Config::getConfigurationValues(self::CONTEXT);
-            return array_merge(self::defaults(), is_array($stored) ? $stored : []);
+            if (!is_array($stored)) {
+                $stored = [];
+            }
+            if (class_exists(\GLPIKey::class)) {
+                $glpiKey = new \GLPIKey();
+                if (method_exists($glpiKey, 'decrypt')) {
+                    foreach (self::SECURED_KEYS as $securedKey) {
+                        if (!isset($stored[$securedKey]) || !is_string($stored[$securedKey]) || $stored[$securedKey] === '') {
+                            continue;
+                        }
+                        try {
+                            $decrypted = @$glpiKey->decrypt($stored[$securedKey]);
+                            if (is_string($decrypted) && $decrypted !== '') {
+                                $stored[$securedKey] = $decrypted;
+                            }
+                        } catch (\Throwable) {
+                            // Preserve stored value if not encrypted with GLPIKey (e.g. legacy/test value).
+                        }
+                    }
+                }
+            }
+            return array_merge(self::defaults(), $stored);
         }
 
         return self::defaults();

@@ -62,6 +62,38 @@ namespace {
         }
     }
 
+    if (!class_exists('Config', false)) {
+        final class Config
+        {
+            /** @var array<string, array<string, mixed>> */
+            public static array $store = [];
+
+            /** @return array<string, mixed> */
+            public static function getConfigurationValues(string $context): array
+            {
+                return self::$store[$context] ?? [];
+            }
+
+            /** @param array<string, mixed> $values */
+            public static function setConfigurationValues(string $context, array $values): void
+            {
+                self::$store[$context] = array_merge(self::$store[$context] ?? [], $values);
+            }
+        }
+    }
+    if (!class_exists('GLPIKey', false)) {
+        final class GLPIKey
+        {
+            public function decrypt(?string $value): ?string
+            {
+                if ($value === null || $value === '') {
+                    return $value;
+                }
+                return str_starts_with($value, 'ENC:') ? substr($value, 4) : '';
+            }
+        }
+    }
+
     require_once __DIR__ . '/bootstrap.php';
 
     global $PLUGIN_HOOKS;
@@ -133,6 +165,18 @@ namespace {
         csat_assert(preg_match('/<style\b/i', $src) !== 1, "{$base} has no inline <style>");
         csat_assert(preg_match('/\bon(?:click|change|submit|load)\s*=/i', $src) !== 1, "{$base} has no inline event handlers");
     }
+
+    // 6. Config::get() transparently decrypts SECURED_CONFIGS via GLPIKey and falls back on plaintext
+    \GlpiPlugin\Csatpulse\Config::useMemoryStore(null);
+    \Config::setConfigurationValues(\GlpiPlugin\Csatpulse\Config::CONTEXT, [
+        'survey_token_secret'  => 'ENC:real-survey-hmac-secret',
+        'alert_webhook_secret' => 'plaintext-webhook-secret',
+        'base_url'             => 'https://glpi.example.org',
+    ]);
+    $loadedCfg = \GlpiPlugin\Csatpulse\Config::get();
+    csat_assert_same('real-survey-hmac-secret', $loadedCfg['survey_token_secret'], 'survey_token_secret decrypted via GLPIKey');
+    csat_assert_same('plaintext-webhook-secret', $loadedCfg['alert_webhook_secret'], 'Plaintext fallback works for alert_webhook_secret');
+    csat_assert_same('https://glpi.example.org', $loadedCfg['base_url'], 'Non-secured config untouched');
 
     csat_test_finish('glpi12_bootstrap_test');
 }
