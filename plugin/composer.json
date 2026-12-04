@@ -1,0 +1,14 @@
+{
+    "name": "0xnath/glpi-csat-pulse",
+    "description": "1-click ticket CSAT micro-surveys, weak-signal sentiment trends and live manager alerts for GLPI 11 & 12",
+    "type": "glpi-plugin",
+    "license": "GPL-3.0-or-later",
+    "require": {
+        "php": ">=8.2"
+    },
+    "autoload": {
+        "psr-4": {
+            "GlpiPlugin\\Csatpulse\\": "src/"
+        }
+    }
+}

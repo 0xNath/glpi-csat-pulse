@@ -1,0 +1,9 @@
+/vendor/
+/node_modules/
+/.phpunit.result.cache
+*.log
+*.swp
+.DS_Store
+.env
+.env.local
+dist/
