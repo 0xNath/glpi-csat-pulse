@@ -79,9 +79,22 @@ function plugin_init_csatpulse(): void
             }
         }
 
+        // Allow unauthenticated 1-click HMAC-signed survey voting on GLPI 11/12 Firewall.
+        if (
+            class_exists(\Glpi\Http\Firewall::class)
+            && method_exists(\Glpi\Http\Firewall::class, 'addPluginStrategyForLegacyScripts')
+        ) {
+            \Glpi\Http\Firewall::addPluginStrategyForLegacyScripts(
+                'csatpulse',
+                '#^/front/vote\.php$#',
+                \Glpi\Http\Firewall::STRATEGY_NO_CHECK
+            );
+        }
+
         // Static assets (strict CSP: external files only, no inline scripts or styles).
-        $PLUGIN_HOOKS['add_css']['csatpulse'] = ['public/css/csatpulse.css'];
-        $PLUGIN_HOOKS['add_javascript']['csatpulse'] = ['public/js/csatpulse.js'];
+        // In GLPI 11/12, plugin public/ assets are mounted at /plugins/<key>/.
+        $PLUGIN_HOOKS['add_css']['csatpulse'] = ['css/csatpulse.css'];
+        $PLUGIN_HOOKS['add_javascript']['csatpulse'] = ['js/csatpulse.js'];
 
         // Notification / ticket resolution hook to attach 1-click survey links.
         $PLUGIN_HOOKS['item_update']['csatpulse'] = [

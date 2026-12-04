@@ -31,6 +31,16 @@ Traditional GLPI satisfaction surveys require users to log back into GLPI, causi
 - **Native GLPI 11/12 Tabler UI & Strict CSP**:
   - Built with native Tabler components (`--tblr-*`, `card`, `badge`, `table`, `ti ti-*`) and strict CSP (`script-src 'self'`, `style-src 'self'`, zero inline scripts/styles).
 
+## Screenshots
+
+Captured directly from a live GLPI 12.0.2 instance:
+
+### Manager CSAT Pulse Dashboard
+![CSAT Pulse Dashboard](docs/img/pulse-dashboard.png)
+
+### 1-Click Public Micro-Survey Vote Page (Unauthenticated HMAC Token)
+![CSAT Pulse 1-Click Vote Page](docs/img/vote-page.png)
+
 ## Installation
 
 1. Copy `plugin/` into `<GLPI>/plugins/csatpulse`.

@@ -107,7 +107,7 @@ $tagLabels = [
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Ticket Satisfaction Survey &mdash; CSAT Pulse</title>
-    <link rel="stylesheet" href="../public/css/csatpulse.css">
+    <link rel="stylesheet" href="../css/csatpulse.css">
 </head>
 <body class="csatpulse-vote-body">
     <main class="csatpulse-vote-shell">
@@ -190,6 +190,6 @@ $tagLabels = [
             </div>
         </div>
     </main>
-    <script src="../public/js/csatpulse.js" defer></script>
+    <script src="../js/csatpulse.js" defer></script>
 </body>
 </html>
